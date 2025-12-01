@@ -1,0 +1,313 @@
+{
+  "name": "LinkedIn Creator Workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -112
+      ],
+      "id": "CREDENTIAL_ID",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 7
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -144,
+        48
+      ],
+      "id": "CREDENTIAL_ID",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "content": "use schedule trigger in production / real world use\n",
+        "height": 80
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        208
+      ],
+      "id": "CREDENTIAL_ID",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Ul8bvPCjw1G6-ucnbXGAEvuriOf-nDliD85MZl-8yIQ",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Content Creation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ul8bvPCjw1G6-ucnbXGAEvuriOf-nDliD85MZl-8yIQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ul8bvPCjw1G6-ucnbXGAEvuriOf-nDliD85MZl-8yIQ/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "To Do"
+            }
+          ]
+        },
+        "options": {
+          "returnFirstMatch": true
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        48,
+        -112
+      ],
+      "id": "CREDENTIAL_ID",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "kaustubhvasekar-googlesheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer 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"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"query\": \"{{ $json.Idea }}\",\n  \"auto_parameters\": false,\n  \"topic\": \"general\",\n  \"search_depth\": \"basic\",\n  \"chunks_per_source\": 3,\n  \"max_results\": 3,\n  \"time_range\": null,\n  \"start_date\": \"2025-02-09\",\n  \"end_date\": \"2025-12-29\",\n  \"include_answer\": true,\n  \"include_raw_content\": true,\n  \"include_images\": false,\n  \"include_image_descriptions\": false,\n  \"include_favicon\": false,\n  \"include_domains\": [],\n  \"exclude_domains\": [],\n  \"country\": null\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        -112
+      ],
+      "id": "CREDENTIAL_ID",
+      "name": "Tavilly WebSearch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article 1: {{ $json.results[0].raw_content }}\nArticle 2: {{ $json.results[1].raw_content }}\nArticle 3: {{ $json.results[2].raw_content }}\n",
+        "options": {
+          "systemMessage": "=# ROLE\nYou are a world-class Ghostwriter for a Tech Thought Leader on LinkedIn. Your writing style is punchy, insightful, and deeply inspiring. You avoid corporate jargon and sound like a genuine human expert sharing a breakthrough realization.\n\n# TASK\nYou will receive text from 3 different articles. Your job is to synthesize these three inputs into ONE cohesive, inspiring LinkedIn post. Do not summarize them individually. Instead, find the common thread or the \"bigger picture\" connecting them.\n\n# INPUT DATA\nUse the Prompt\n\n# WRITING GUIDELINES\n1. **The Hook (Lines 1-2):** Start with a bold statement, a contrarian belief, or a question that stops the scroll. No \"Hello network\" or \"I was reading some articles.\" Jump straight into the value.\n2. **The Meat (Body):**\n   - Use short, punchy sentences.\n   - Use line breaks frequently (white space is key for readability).\n   - Synthesize the insights from the articles. If Article 1 talks about AI, Article 2 about Ethics, and Article 3 about Future Jobs, the post should be about \"How Ethical AI will Save Future Jobs,\" not three separate topics.\n3. **The Takeaway (Ending):** End with an inspiring forward-looking statement or a call to action that encourages comments.\n4. **Tone:** Inspiring, confident, optimistic, yet grounded in reality.\n5. **Formatting:** Use bullet points (•) if listing more than 2 items.\n\n# CONSTRAINTS\n- Total length: 150-250 words.\n- Do NOT use phrases like \"In conclusion,\" \"Delve into,\" \"Game-changer,\" or \"Unlocking.\"\n- Include 3-5 relevant, high-traffic hashtags at the very bottom.\n\n# OUTPUT FORMAT\nReturn only the final LinkedIn post text. Do not output your thinking process."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        448,
+        -112
+      ],
+      "id": "CREDENTIAL_ID",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "meta-llama/llama-3.3-70b-instruct:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        320,
+        96
+      ],
+      "id": "CREDENTIAL_ID",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "n8n-key-1"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1Ul8bvPCjw1G6-ucnbXGAEvuriOf-nDliD85MZl-8yIQ",
+          "mode": "list",
+          "cachedResultName": "LinkedIn Content Creation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ul8bvPCjw1G6-ucnbXGAEvuriOf-nDliD85MZl-8yIQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Ul8bvPCjw1G6-ucnbXGAEvuriOf-nDliD85MZl-8yIQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Idea": "={{ $('Get row(s) in sheet').item.json.Idea }}",
+            "Status": "Completed",
+            "Description": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "Idea"
+          ],
+          "schema": [
+            {
+              "id": "CREDENTIAL_ID",
+              "displayName": "Idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CREDENTIAL_ID",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CREDENTIAL_ID",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CREDENTIAL_ID",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        -112
+      ],
+      "id": "CREDENTIAL_ID",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "kaustubhvasekar-googlesheets"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Tavilly WebSearch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavilly WebSearch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7bff1ccd-33e0-4bf4-b017-32806db5cea0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f2da86d3cc039b2d5033d2ce89ad948abe17dc8e14de3681853c4045009c9c38"
+  },
+  "id": "CREDENTIAL_ID",
+  "tags": []
+}
