@@ -36,6 +36,12 @@ Automates customer support email handling using AI classification and intelligen
 
 Automatically extracts invoice information from PDF files and organizes data in Google Sheets.
 
+**Workflow Design Process:**
+
+![Invoice Processing Ideation](Invoice%20Processing%20Ideation.png)
+
+*Initial workflow ideation diagram showing the planning phase - identifying input types (Word docs, PDFs, scanned documents), required data extraction fields, database structure, and automation goals before implementation.*
+
 **Key Features:**
 - Monitors Google Drive folder for new invoice PDFs
 - Extracts text content from PDF files
